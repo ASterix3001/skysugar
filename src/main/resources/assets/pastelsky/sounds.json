@@ -1,0 +1,6 @@
+{
+  "levelup": { "sounds": ["pastelsky:levelup"] },
+  "drop": { "sounds": ["pastelsky:drop"] },
+  "score": { "sounds": ["pastelsky:score"] },
+  "click": { "sounds": ["pastelsky:click"] }
+}
