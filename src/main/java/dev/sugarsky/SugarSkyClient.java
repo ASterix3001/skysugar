@@ -20,7 +20,7 @@ public final class SugarSkyClient implements ClientModInitializer {
         SugarHud.register();
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            long window = client.getWindow().getWindow();
+            long window = GLFW.glfwGetCurrentContext();
             boolean kDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_K) == GLFW.GLFW_PRESS;
             boolean jDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_J) == GLFW.GLFW_PRESS;
             boolean lDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_L) == GLFW.GLFW_PRESS;
@@ -56,7 +56,7 @@ public final class SugarSkyClient implements ClientModInitializer {
     private static void toast(String message) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.gui.setOverlayMessage(
+            mc.player.displayClientMessage(
                 Component.literal("§d✦ SugarSky §7» §f" + message), true);
         }
     }
