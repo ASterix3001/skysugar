@@ -2,9 +2,7 @@ package dev.sugarsky;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
@@ -12,38 +10,40 @@ import org.lwjgl.glfw.GLFW;
 public final class SugarSkyClient implements ClientModInitializer {
     public static final SugarConfig CONFIG = new SugarConfig();
 
-    private KeyMapping toggleHud;
-    private KeyMapping cycleTheme;
-    private KeyMapping toggleTrackers;
+    private static boolean kWasDown;
+    private static boolean jWasDown;
+    private static boolean lWasDown;
 
     @Override
     public void onInitializeClient() {
         CONFIG.load();
         SugarHud.register();
 
-        toggleHud = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.sugarsky.toggle_hud", GLFW.GLFW_KEY_K, KeyMapping.Category.MISC));
-        cycleTheme = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.sugarsky.cycle_theme", GLFW.GLFW_KEY_J, KeyMapping.Category.MISC));
-        toggleTrackers = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-            "key.sugarsky.toggle_trackers", GLFW.GLFW_KEY_UNKNOWN, KeyMapping.Category.MISC));
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (toggleHud.consumeClick()) {
+            long window = client.getWindow().getWindow();
+            boolean kDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_K) == GLFW.GLFW_PRESS;
+            boolean jDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_J) == GLFW.GLFW_PRESS;
+            boolean lDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_L) == GLFW.GLFW_PRESS;
+
+            if (kDown && !kWasDown) {
                 CONFIG.hud = !CONFIG.hud;
                 CONFIG.save();
                 toast("HUD " + (CONFIG.hud ? "enabled" : "hidden"));
             }
-            while (cycleTheme.consumeClick()) {
+            if (jDown && !jWasDown) {
                 CONFIG.theme = (CONFIG.theme + 1) % 4;
                 CONFIG.save();
                 toast("Theme: " + CONFIG.themeName());
             }
-            while (toggleTrackers.consumeClick()) {
+            if (lDown && !lWasDown) {
                 CONFIG.trackers = !CONFIG.trackers;
                 CONFIG.save();
                 toast("Trackers " + (CONFIG.trackers ? "enabled" : "hidden"));
             }
+
+            kWasDown = kDown;
+            jWasDown = jDown;
+            lWasDown = lDown;
             SugarHud.tick();
         });
 
@@ -56,7 +56,7 @@ public final class SugarSkyClient implements ClientModInitializer {
     private static void toast(String message) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
-            mc.player.displayClientMessage(
+            mc.gui.setOverlayMessage(
                 Component.literal("§d✦ SugarSky §7» §f" + message), true);
         }
     }
