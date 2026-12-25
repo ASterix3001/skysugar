@@ -88,7 +88,7 @@ public final class SugarHud {
 
     private static void render(net.minecraft.client.gui.GuiGraphicsExtractor g, Minecraft mc) {
         SugarConfig c = SugarSkyClient.CONFIG;
-        if (!c.hud || mc.player == null || mc.options.hideGui) return;
+        if (!c.hud || mc.player == null) return;
 
         int x = 10;
         int y = 10;
